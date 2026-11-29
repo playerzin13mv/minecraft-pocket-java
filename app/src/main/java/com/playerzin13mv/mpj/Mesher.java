@@ -14,7 +14,6 @@ final class Mesher {
     static final float[] SH = {.8f, .8f, 1f, .55f, .7f, .7f};
     static final int[] TRI = {0, 1, 2, 0, 2, 3};
     static final float[][] UVC = {{0, 1}, {1, 1}, {1, 0}, {0, 0}};
-    static final float EPS = .001f;
 
     float[] buf = new float[1 << 15];
     int n;
@@ -53,6 +52,7 @@ final class Mesher {
         nc = w.chunk(ch.cx, ch.cz - 1);
         n = 0;
         int ox = ch.cx * 16, oz = ch.cz * 16;
+        float cs = 1f / Textures.COLS;
         for (int y = 0; y < Chunk.H; y++)
             for (int z = 0; z < 16; z++)
                 for (int x = 0; x < 16; x++) {
@@ -65,8 +65,10 @@ final class Mesher {
                         float light = ny > hmAt(nx, nz) ? 1f : .42f;
                         float s = SH[f] * light;
                         int tile = Blocks.TILE[t][f == 2 ? 0 : (f == 3 ? 1 : 2)];
-                        float u0 = (tile % 4) / 4f + EPS, u1 = (tile % 4 + 1) / 4f - EPS;
-                        float v0 = (tile / 4) / 4f + EPS, v1 = (tile / 4 + 1) / 4f - EPS;
+                        float u0 = (tile % Textures.COLS) * cs + Textures.EPS;
+                        float u1 = (tile % Textures.COLS + 1) * cs - Textures.EPS;
+                        float v0 = (tile / Textures.COLS) * cs + Textures.EPS;
+                        float v1 = (tile / Textures.COLS + 1) * cs - Textures.EPS;
                         float[] q = Q[f];
                         for (int k : TRI)
                             vtx(ox + x + q[k * 3], y + q[k * 3 + 1], oz + z + q[k * 3 + 2],
